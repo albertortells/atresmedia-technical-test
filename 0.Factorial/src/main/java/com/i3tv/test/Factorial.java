@@ -8,7 +8,12 @@ public class Factorial {
 	 * @return Factorial del número
 	 */
 	public static Integer getFactorial(Integer n) {
-		return n;
+		int result = 1;
+		while(n > 1) {
+			result = result * n;
+			n--;
+		}
+		return result;
 	}
 
 }
