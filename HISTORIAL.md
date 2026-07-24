@@ -99,3 +99,29 @@ public class ServiceExample {
 `@Component` hace que el component-scan por fin registre `BeanExample` como bean, `@Value("${base.property}")` resuelve directamente la propiedad desde `base.properties` (sin necesidad de setter XML), y `@Autowired` le dice a Spring que inyecte esa instancia en `ServiceExample`.
 
 Ejecutando `Main`, el contexto arranca y la consola vuelve a imprimir `"La prueba ha ido bien"`, esta vez resuelto enteramente por anotaciones.
+
+## Ejercicio 4 — REST CRUD de Usuarios (2026-07-24)
+
+`UserController` estaba vacía, así que lo primero fue construir los cuatro endpoints apoyándose en `UserService` (ya resuelto de antemano): `GET /{id}`, `POST`, `PUT` y `DELETE /{id}`, capturando `UserNotFounException` para devolver 404 donde corresponde. La lógica de negocio quedó bien encajada a la primera.
+
+Pero se coló un despiste muy típico: `@RestController("/users")`, con la intención de fijar `/users` como prefijo de todas las rutas. El problema es que ese `value` no es una ruta — es el nombre del bean, el mismo atributo heredado de `@Component`, y da igual escribirlo posicional o como `@RestController(value="/users")`: nunca participa en el routing. Arrancando la app de verdad y mirando el log de arranque quedó clarísimo:
+
+```
+Mapped "{[/{id}],methods=[GET]}"    → UserController.get
+Mapped "{[],methods=[POST]}"        → UserController.post
+Mapped URL path [/users] onto handler '/users'   ← BeanNameUrlHandlerMapping, no las anotaciones
+```
+
+Los endpoints reales vivían en la raíz (`/`, `/{id}`), y `/users` solo "funcionaba" a medias por un mecanismo heredado de Spring que registra como URL cualquier bean cuyo nombre empiece por `/`. Con `curl` en caliente se veía la inconsistencia: `GET /users/1` devolvía 405, `GET /users` (sin id) devolvía 400 al intentar convertir `"users"` a `Integer`, y `POST /users` colaba un 201 por la puerta de atrás.
+
+La corrección fue separar responsabilidades: `@RestController` para marcar el bean como controlador REST, y `@RequestMapping("/users")` — el único mecanismo real para fijar un prefijo de ruta a nivel de clase — para el prefijo:
+
+```java
+@RestController
+@RequestMapping("/users")
+public class UserController {
+    ...
+}
+```
+
+Con la app reconstruida y arrancada de nuevo, el log ya mapea limpio (`/users/{id}`, `/users`) y sin el mapeo fantasma. Probado el CRUD completo con `curl` contra `/users`: `GET /users/1` → 404 antes de crear, `POST /users` → 201, `GET /users/1` → 200 con el usuario, `PUT /users` → 204 y el nombre actualizado, `DELETE /users/1` → 204, y `GET /users/1` → 404 tras borrar. Las rutas viejas de la raíz (`/`, `/1`) ya no responden como antes (404/405), confirmando que el prefijo `/users` es ahora el único camino real hacia el controller.

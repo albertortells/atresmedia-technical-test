@@ -39,7 +39,7 @@ public class UserService {
 
 	/**
 	 * Elimina un usuario
-	 * @param userId
+	 * @param id
 	 */
 	public void delete(Integer id) {
 		validate(id);
