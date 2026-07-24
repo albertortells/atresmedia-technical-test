@@ -50,3 +50,23 @@ protected void doGet(HttpServletRequest request,
 ```
 
 Con esto, cada GET a `http://localhost:8080/` incrementa el contador de forma segura ante concurrencia (`AtomicInteger`) y devuelve el valor actual, tal y como pedía el enunciado.
+
+## Ejercicio 2 — Spring sin anotaciones (2026-07-24)
+
+Este ejercicio venía con truco doble: dos fallos independientes que había que encontrar antes de poder arreglar nada.
+
+El primero estaba a la vista en `BeanExample`: la clase solo tenía el getter de `property`, sin setter. El `applicationContext.xml` intentaba inyectar el valor con `<property name="property" value="${base.property}" />`, pero sin un setter, Spring no tiene forma de escribir esa propiedad — el contenedor habría fallado al construir el bean con un `NotWritablePropertyException`.
+
+El segundo fallo era más escurridizo, escondido en un fichero de propiedades: `base.properties` definía la clave `fake.property`, mientras que el XML pedía resolver el placeholder `${base.property}`. El `PropertyPlaceholderConfigurer` no encuentra esa clave y el arranque del contexto revienta con un `IllegalArgumentException: Could not resolve placeholder 'base.property'` — un desajuste de nombres que ni compilador ni IDE detectan, solo se ve al ejecutar.
+
+La solución, sin tocar el XML ni añadir una sola anotación (como pedía el enunciado): añadir el setter que faltaba en `BeanExample`...
+
+```java
+public void setProperty(String property) {
+    this.property = property;
+}
+```
+
+...y renombrar la clave en `base.properties` de `fake.property` a `base.property`, para que coincida con lo que el XML espera resolver.
+
+Ejecutando `Main` tras el arreglo, el contexto de Spring arranca limpio y la consola imprime `"La prueba ha ido bien"`, confirmando que el bean se construye e inyecta correctamente por configuración XML pura.
