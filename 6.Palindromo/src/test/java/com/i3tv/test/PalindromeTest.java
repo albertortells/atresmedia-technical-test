@@ -11,11 +11,15 @@ public class PalindromeTest {
 	 */
 	@Test
 	public void passed() {
-		TestCase.assertTrue(!Palimdrome.isPalindrome("Hola Mundo"));
+		TestCase.assertFalse(Palimdrome.isPalindrome("Hola Mundo"));
 		TestCase.assertTrue(Palimdrome.isPalindrome("12321"));
-		TestCase.assertTrue(!Palimdrome.isPalindrome("12345"));
+		TestCase.assertFalse(Palimdrome.isPalindrome("12345"));
 		TestCase.assertTrue(Palimdrome.isPalindrome("abccba"));
 		TestCase.assertTrue(Palimdrome.isPalindrome("abcba"));
+		TestCase.assertTrue(Palimdrome.isPalindrome("a esa paloma ese amo la pasea"));
+		TestCase.assertTrue(Palimdrome.isPalindrome("Anita lava la tina"));
+		TestCase.assertTrue(Palimdrome.isPalindrome(""));
+		TestCase.assertFalse(Palimdrome.isPalindrome("No Puede serLo"));
 	}
 
 }

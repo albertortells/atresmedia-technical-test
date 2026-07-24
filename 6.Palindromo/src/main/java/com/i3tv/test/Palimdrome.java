@@ -1,5 +1,7 @@
 package com.i3tv.test;
 
+import java.util.Locale;
+
 public class Palimdrome {
 	
 	public static void main(String[] args) {
@@ -19,6 +21,15 @@ public class Palimdrome {
 		 * igual hacia adelante que hacia atrás. Ejemplos de palíndromos:
 		 * "a esa paloma ese amo la pasea" "arenera"
 		 */
-		return false;
+		boolean isIt = true;
+		char[] trim = s.toLowerCase(Locale.ROOT).replaceAll("\\s+", "").toCharArray();
+		int lastPos = trim.length-1;
+		for (int i = 0; i < trim.length; i++) {
+			if(trim[i] != trim[lastPos]) {
+				isIt = false;
+			}
+			lastPos--;
+		}
+		return isIt;
 	}
 }

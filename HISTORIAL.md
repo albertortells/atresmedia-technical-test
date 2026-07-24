@@ -148,3 +148,17 @@ public static int getClosestToZero(int[] values) {
 ```
 
 Ejecutando `ArrayTest.main`, los cuatro casos ya incluidos dieron el resultado esperado: `{-3,2,3,4}` → `2`, `{1,-1,2,-5}` → `1`, `{3,-1,2,-5}` → `-1`, `{3,-1,0,-5}` → `0`. Y probando aparte el caso de empate explícito —no cubierto por los tests originales—, tanto `{-2,2}` como `{2,-2}` devuelven `2`, confirmando que el orden de aparición no rompe la regla de "gana el positivo".
+
+## Ejercicio 6 — Palíndromo (2026-07-24)
+
+`isPalindrome` devolvía `false` a pelo. La primera vuelta trajo la comparación carácter a carácter de fuera hacia dentro (`trim[i]` contra `trim[lastPos]`), y pasaba los 5 casos ya presentes en `PalindromeTest`... pero fallaba justo en el ejemplo que el propio enunciado usa para *definir* qué es un palíndromo: `"a esa paloma ese amo la pasea"`. La única normalización que hacía era `s.trim()` (quitar espacios de los extremos), así que una frase con espacios internos y mayúsculas nunca iba a casar carácter a carácter consigo misma invertida — ni esa frase, ni un clásico como `"Anita lava la tina"`.
+
+La corrección fue normalizar antes de comparar: pasar todo a minúsculas y eliminar los espacios internos, no solo los de los extremos.
+
+```java
+char[] trim = s.toLowerCase(Locale.ROOT).replaceAll("\\s+", "").toCharArray();
+```
+
+Y ya que el propio enunciado del test pedía explícitamente completar los casos que faltaran, se añadieron a `PalindromeTest`: la frase de ejemplo del enunciado, un caso con mayúsculas mezcladas, la cadena vacía y un caso negativo con espacios (`"No Puede serLo"`).
+
+Con `mvn test`, la clase `PalindromeTest` pasa entera (1 test, 0 fallos), confirmando que la normalización cubre tanto los casos simples como los de frase completa que pedía el enunciado.
