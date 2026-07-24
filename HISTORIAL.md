@@ -26,3 +26,27 @@ Con este cambio, `Main` sigue imprimiendo correctamente `24` para `Factorial.get
 Surgió entonces la duda razonable de si `0!` no debería ser `0` en vez de `1`, y de si por tanto `result` debería arrancar en `n` en vez de en `1`. Pero no: por definición matemática, `0! = 1` (es el producto vacío, la misma convención que hace que haya exactamente 1 forma de ordenar 0 elementos), así que arrancar en `1` no es un parche para el caso límite, es simplemente el valor correcto.
 
 Además, arrancar en `n` rompería también el caso general. Con `n=4` y `result = n`, el bucle multiplicaría `result * n` (no `n-1`) en cada vuelta, contando el `4` inicial dos veces: `4 → 16 → 48 → 96`, muy lejos del `24` esperado. La versión con `result = 1` evita ese doble conteo y multiplica exactamente los factores `4, 3, 2`, que es lo que pide la definición de factorial.
+
+## Ejercicio 1 — Servlet (2026-07-24)
+
+La clase `MainServlet` original estaba completamente vacía: extendía `HttpServlet` pero no sobrescribía nada, así que ninguna petición GET a `http://localhost:8080/` tenía respuesta ni contador que valiera la pena.
+
+La primera vuelta añadió lo esencial —un `AtomicInteger contador` y un `doGet` que lo incrementa y escribe el valor actual en la respuesta— pero también coló, sin querer, una anotación `@WebServlet("/")` importada de `jakarta.servlet.annotation`, mientras el resto de la clase seguía extendiendo `javax.servlet.http.HttpServlet`. Dos generaciones distintas de la Servlet API conviviendo en la misma clase: la anotación venía de Jakarta EE (paquete `jakarta.servlet.*`), pero la clase base y las firmas de `doGet` eran del Java EE clásico (`javax.servlet.*`). El motivo resultó ser un polizón en el `pom.xml`: se había añadido `org.apache.tomcat.embed:tomcat-embed-core:11.0.24` como dependencia, y ese artefacto trae consigo sus propias clases `jakarta.servlet.*` (Tomcat 11 es Jakarta EE puro), lo que llevó al autocompletado del IDE a importar `@WebServlet` desde el paquete equivocado. Compilaba sin problema —Java no exige coherencia de tipos entre una clase y sus anotaciones—, pero en un despliegue real sobre el Tomcat ya existente (el enunciado es explícito: no hay que crear el servidor, ya está ahí) la anotación habría quedado muerta, o peor, el servlet ni se habría podido cargar.
+
+La corrección fue doble: quitar del `pom.xml` la dependencia `tomcat-embed-core` (no pintaba nada ahí, el servidor ya está provisto externamente) y eliminar de `MainServlet` tanto el import `jakarta.servlet.annotation.WebServlet` como la propia anotación, dejando que el `web.xml` —que ya declaraba `mainServlet` mapeado a `/*`— se encargue en solitario del registro del servlet. Sin anotaciones redundantes ni namespaces mezclados, solo `javax.servlet.*` de principio a fin.
+
+```java
+@Override
+protected void doGet(HttpServletRequest request,
+                     HttpServletResponse response)
+        throws IOException {
+
+    int valorActual = contador.incrementAndGet();
+
+    response.setContentType("text/plain");
+    PrintWriter out = response.getWriter();
+    out.println(valorActual);
+}
+```
+
+Con esto, cada GET a `http://localhost:8080/` incrementa el contador de forma segura ante concurrencia (`AtomicInteger`) y devuelve el valor actual, tal y como pedía el enunciado.
