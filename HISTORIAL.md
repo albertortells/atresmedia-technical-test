@@ -70,3 +70,32 @@ public void setProperty(String property) {
 ...y renombrar la clave en `base.properties` de `fake.property` a `base.property`, para que coincida con lo que el XML espera resolver.
 
 Ejecutando `Main` tras el arreglo, el contexto de Spring arranca limpio y la consola imprime `"La prueba ha ido bien"`, confirmando que el bean se construye e inyecta correctamente por configuración XML pura.
+
+## Ejercicio 3 — Spring Annotations (2026-07-24)
+
+Aquí las piezas del `applicationContext.xml` ya estaban puestas —`<context:annotation-config />` y `<context:component-scan base-package="com.i3tv.test" />`— pero las clases Java no hacían ni el más mínimo esfuerzo por dejarse encontrar. `ServiceExample` sí llevaba su `@Service`, pero `BeanExample` no tenía ninguna anotación, así que el component-scan pasaba de largo y nunca la registraba como bean. Y aunque la hubiera registrado, `ServiceExample.beanExample` no tenía `@Autowired`, así que Spring jamás se lo habría inyectado: `print()` habría reventado con un `NullPointerException` al intentar llamar a `getProperty()` sobre un `null`.
+
+La solución fue puramente declarativa, sin tocar el XML:
+
+```java
+@Component
+public class BeanExample {
+
+    @Value("${base.property}")
+    private String property;
+    ...
+}
+```
+
+```java
+@Service
+public class ServiceExample {
+
+    @Autowired private BeanExample beanExample;
+    ...
+}
+```
+
+`@Component` hace que el component-scan por fin registre `BeanExample` como bean, `@Value("${base.property}")` resuelve directamente la propiedad desde `base.properties` (sin necesidad de setter XML), y `@Autowired` le dice a Spring que inyecte esa instancia en `ServiceExample`.
+
+Ejecutando `Main`, el contexto arranca y la consola vuelve a imprimir `"La prueba ha ido bien"`, esta vez resuelto enteramente por anotaciones.
