@@ -21,7 +21,18 @@ public class ArrayTest {
 	 * @return
 	 */
 	public static int getClosestToZero(int[] values) {
-		return 0;
+		int cercano = values[0];
+
+		for (int i = 0; i < values.length; i++) {
+			int actual = values[i];
+
+			if(Math.abs(actual) < Math.abs(cercano)) {
+				cercano = actual;
+			} else if (Math.abs(actual) == Math.abs(cercano) && actual > cercano) {
+				cercano = actual;
+			}
+		}
+		return cercano;
 	}
 
 }

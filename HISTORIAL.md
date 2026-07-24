@@ -125,3 +125,26 @@ public class UserController {
 ```
 
 Con la app reconstruida y arrancada de nuevo, el log ya mapea limpio (`/users/{id}`, `/users`) y sin el mapeo fantasma. Probado el CRUD completo con `curl` contra `/users`: `GET /users/1` → 404 antes de crear, `POST /users` → 201, `GET /users/1` → 200 con el usuario, `PUT /users` → 204 y el nombre actualizado, `DELETE /users/1` → 204, y `GET /users/1` → 404 tras borrar. Las rutas viejas de la raíz (`/`, `/1`) ya no responden como antes (404/405), confirmando que el prefijo `/users` es ahora el único camino real hacia el controller.
+
+## Ejercicio 5 — Número más cercano a cero (2026-07-24)
+
+`getClosestToZero` era otro caso de "resultado a fe": siempre devolvía `0`, acertando por pura casualidad en el único test (`test4`) que esperaba justamente ese valor.
+
+La solución recorre el array manteniendo un candidato `cercano` (arrancando en `values[0]`) y comparando valores absolutos: si el actual tiene un valor absoluto menor, se convierte en el nuevo candidato. El detalle fino está en el criterio de desempate: cuando dos números son equidistantes de cero (mismo valor absoluto), solo se reemplaza el candidato si el nuevo es *mayor* que el actual — así, entre un negativo y su positivo equivalente, siempre acaba ganando el positivo, tal y como pedía el enunciado.
+
+```java
+public static int getClosestToZero(int[] values) {
+    int cercano = values[0];
+    for (int i = 0; i < values.length; i++) {
+        int actual = values[i];
+        if (Math.abs(actual) < Math.abs(cercano)) {
+            cercano = actual;
+        } else if (Math.abs(actual) == Math.abs(cercano) && actual > cercano) {
+            cercano = actual;
+        }
+    }
+    return cercano;
+}
+```
+
+Ejecutando `ArrayTest.main`, los cuatro casos ya incluidos dieron el resultado esperado: `{-3,2,3,4}` → `2`, `{1,-1,2,-5}` → `1`, `{3,-1,2,-5}` → `-1`, `{3,-1,0,-5}` → `0`. Y probando aparte el caso de empate explícito —no cubierto por los tests originales—, tanto `{-2,2}` como `{2,-2}` devuelven `2`, confirmando que el orden de aparición no rompe la regla de "gana el positivo".
