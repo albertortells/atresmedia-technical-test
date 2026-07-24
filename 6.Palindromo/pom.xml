@@ -6,7 +6,7 @@
     <version>0.0.1-SNAPSHOT</version>
   </parent>
   <artifactId>6.Palindromo</artifactId>
-  <name>Palíndromo</name>
+  <name>6. Palíndromo</name>
   <description>Un palíndromo es una palabra, número o frase que se lee igual hacia adelante que hacia atrás.</description>
   <properties>
     <java.version>1.8</java.version>

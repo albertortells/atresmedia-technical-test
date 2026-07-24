@@ -6,7 +6,7 @@
     <version>0.0.1-SNAPSHOT</version>
   </parent>
   <artifactId>5.ArrayTest</artifactId>
-  <name>Factorial</name>
+  <name>5. ArrayTest</name>
   <description>Implementar método que devuelve el número más cercano a cero. En caso de números equidistantes, se toma el valor positivo</description>
   <properties>
     <java.version>1.8</java.version>

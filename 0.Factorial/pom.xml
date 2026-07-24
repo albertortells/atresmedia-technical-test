@@ -6,7 +6,7 @@
     <version>0.0.1-SNAPSHOT</version>
   </parent>
   <artifactId>0.Factorial</artifactId>
-  <name>Factorial</name>
+  <name>0. Factorial</name>
   <description>Este test debe calcular y devolver el factorial de un número N</description>
   <properties>
     <java.version>1.8</java.version>

@@ -5,7 +5,7 @@
 	<artifactId>dev-tests</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
-	<name>Dev tests</name>
+	<name>dev-tests</name>
 	<description>Pruebas de desarrollo</description>
 	<properties>
 		<java.version>1.8</java.version>
